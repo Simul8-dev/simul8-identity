@@ -191,6 +191,14 @@ pub async fn authorize(
     State(state): State<AppState>,
     Query(q): Query<HashMap<String, String>>,
 ) -> Result<Response, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "oidc-idp").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     let client_id = q.get("client_id").cloned().unwrap_or_default();
     let redirect_uri = q
         .get("redirect_uri")
@@ -244,6 +252,14 @@ pub async fn token(
     State(state): State<AppState>,
     form: axum::Form<HashMap<String, String>>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "oidc-idp").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     let code = form
         .get("code")
         .cloned()
@@ -305,6 +321,14 @@ pub async fn userinfo(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "oidc-idp").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     let bearer = headers
         .get("authorization")
         .and_then(|v| v.to_str().ok())

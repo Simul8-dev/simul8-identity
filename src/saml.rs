@@ -116,6 +116,14 @@ pub async fn acs(
     State(state): State<AppState>,
     form: axum::Form<HashMap<String, String>>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "saml-idp").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     let raw = form
         .get("SAMLResponse")
         .cloned()
