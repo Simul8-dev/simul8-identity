@@ -1,0 +1,71 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Simul8:Identity",
+    "description": "Simul8:Identity - the enterprise OIDC/SAML identity provider simulator",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/.well-known/openid-configuration": {
+      "get": {
+        "tags": [
+          "oidc"
+        ],
+        "summary": "`GET /.well-known/openid-configuration` - the OIDC discovery document.",
+        "operationId": "discovery",
+        "responses": {
+          "200": {
+            "description": "The OIDC discovery document"
+          }
+        }
+      }
+    },
+    "/jwks": {
+      "get": {
+        "tags": [
+          "oidc"
+        ],
+        "summary": "`GET /jwks` - the JWKS document the platform verifies id_tokens against.",
+        "operationId": "jwks",
+        "responses": {
+          "200": {
+            "description": "The JWKS document"
+          }
+        }
+      }
+    },
+    "/saml/metadata": {
+      "get": {
+        "tags": [
+          "saml"
+        ],
+        "summary": "`GET /saml/metadata` - the IdP metadata document (entity descriptor with\nthe SSO endpoint).",
+        "operationId": "metadata",
+        "responses": {
+          "200": {
+            "description": "The IdP SAML metadata XML"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "`GET /v1/health` - liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        }
+      }
+    }
+  },
+  "components": {}
+}

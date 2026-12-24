@@ -10,7 +10,7 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Simul8-dev/simul8-identity"
 rust-version = "1.85"
-description = "Simul8:Identity - the HTTP SMTP relay gateway and signed webhook receiver simulator"
+description = "Simul8:Identity - the enterprise OIDC/SAML identity provider simulator"
 
 [[bin]]
 name = "simul8-identity"
