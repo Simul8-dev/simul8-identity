@@ -1,0 +1,17 @@
+{
+  "vertical": "simul8",
+  "services": [
+    {
+      "service_type": "simul8:identity",
+      "binary": "simul8-identity",
+      "subdomain": "mail",
+      "health_path": "/v1/health",
+      "exposure": "internal",
+      "start_priority": 30,
+      "telemetry_property": {
+        "slug": "mail",
+        "name": "Simul8:Identity Telemetry"
+      }
+    }
+  ]
+}
