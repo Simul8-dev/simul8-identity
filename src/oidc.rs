@@ -123,9 +123,17 @@ impl OidcState {
 /// `GET /.well-known/openid-configuration` - the OIDC discovery document.
 #[utoipa::path(get, path = "/.well-known/openid-configuration", tag = "oidc",
     responses((status = 200, description = "The OIDC discovery document")))]
-pub async fn discovery(State(state): State<AppState>) -> Json<Value> {
+pub async fn discovery(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "oidc-idp").await
+    {
+        return Err((status, msg));
+    }
     let iss = issuer(&state);
-    Json(json!({
+    Ok(Json(json!({
         "issuer": iss,
         "authorization_endpoint": format!("{iss}/authorize"),
         "token_endpoint": format!("{iss}/token"),
@@ -138,15 +146,23 @@ pub async fn discovery(State(state): State<AppState>) -> Json<Value> {
         "token_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"],
         "grant_types_supported": ["authorization_code"],
         "code_challenge_methods_supported": ["S256"],
-    }))
+    })))
 }
 
 /// `GET /jwks` - the JWKS document the platform verifies id_tokens against.
 #[utoipa::path(get, path = "/jwks", tag = "oidc",
     responses((status = 200, description = "The JWKS document")))]
-pub async fn jwks(State(state): State<AppState>) -> Json<Value> {
+pub async fn jwks(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "oidc-idp").await
+    {
+        return Err((status, msg));
+    }
     let jwk = state.oidc_lock().public_jwk();
-    Json(json!({ "keys": [jwk] }))
+    Ok(Json(json!({ "keys": [jwk] })))
 }
 
 

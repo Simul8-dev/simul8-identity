@@ -71,6 +71,8 @@ pub async fn build_state(core: sentin8::shell::ServiceCore) -> anyhow::Result<Ap
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| "http://localhost:8090".to_string()).trim_end_matches('/').to_string();
 
+    simul8::runtime::boot_load_opt_in(&runtime, env_id).await;
+
     Ok(AppState {
         runtime,
         env_id,

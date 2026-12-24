@@ -33,7 +33,15 @@ fn entity_id(state: &AppState) -> String {
 /// the SSO endpoint).
 #[utoipa::path(get, path = "/saml/metadata", tag = "saml",
     responses((status = 200, description = "The IdP SAML metadata XML")))]
-pub async fn metadata(State(state): State<AppState>) -> Response {
+pub async fn metadata(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Response {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "saml-idp").await
+    {
+        return (status, Json(serde_json::json!({ "error": msg }))).into_response();
+    }
     let entity = entity_id(&state);
     let sso = format!("{}/saml/sso", state.issuer);
     let xml = format!(
@@ -85,8 +93,14 @@ pub fn build_response_xml(issuer: &str, email: &str, in_response_to: &str) -> St
 /// form carrying the base64 `SAMLResponse` and the caller's `RelayState`.
 pub async fn sso(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Query(q): Query<HashMap<String, String>>,
 ) -> Html<String> {
+    if let Err((_status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "saml-idp").await
+    {
+        return Html(format!("<html><body>{} - the simulator is disabled</body></html>", msg));
+    }
     let relay_state = q.get("RelayState").cloned().unwrap_or_default();
     let email = q
         .get("login_hint")
