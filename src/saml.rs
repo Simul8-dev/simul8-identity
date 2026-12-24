@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 
 use axum::extract::{Query, State};
-use axum::http::{header, StatusCode};
+use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
 use axum::Json;
 use base64::Engine;
@@ -114,14 +114,14 @@ pub async fn sso(
 /// Returns 400 when `SAMLResponse` is missing or not base64.
 pub async fn acs(
     State(state): State<AppState>,
+    headers: HeaderMap,
     form: axum::Form<HashMap<String, String>>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    if let Some(env_id) = state.env_id {
-        if let Err((status, msg)) =
-            simul8::runtime::gate_protocol(&state.runtime, env_id, "saml-idp").await
-        {
-            return Err((status, msg));
-        }
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "saml-idp")
+            .await
+    {
+        return Err((status, msg));
     }
 
     let raw = form
