@@ -41,7 +41,19 @@ pub async fn build_state(core: sentin8::shell::ServiceCore) -> anyhow::Result<Ap
             simul8::contracts::SimulatorFamily::Identity,
             SIMULATORS,
             SCHEMA,
-        )),
+        )
+            .declaring(simul8::contracts::ProviderConfigDeclaration {
+                provider_kind: "oidc".to_string(),
+                config_keys: vec!["discovery_url".to_string(), "client_id".to_string()],
+                target: "auth.enterprise_connections.discovery_url".to_string(),
+                description: "An auth enterprise connection whose discovery_url is the simulator OIDC issuer".to_string(),
+            })
+            .declaring(simul8::contracts::ProviderConfigDeclaration {
+                provider_kind: "saml".to_string(),
+                config_keys: vec!["metadata_url".to_string(), "entity_id".to_string()],
+                target: "auth.enterprise_connections.metadata_url".to_string(),
+                description: "An auth SAML connection whose metadata_url is the simulator metadata".to_string(),
+            })),
         pool: core.pool.clone(),
         shell_config: core.config.clone(),
         workload_registry,
